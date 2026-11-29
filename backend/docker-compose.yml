@@ -1,0 +1,30 @@
+# Development/integration use only; not production-hardened.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}
+      POSTGRES_DB: taskflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskflow -d taskflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build: .
+    environment:
+      # Use a URL-safe alphanumeric password for this development compose file.
+      DATABASE_URL: postgres://taskflow:${POSTGRES_PASSWORD}@db:5432/taskflow
+      APP_SECRET: ${APP_SECRET:?Set a random APP_SECRET of at least 32 characters}
+      NODE_ENV: production
+      PORT: "4000"
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

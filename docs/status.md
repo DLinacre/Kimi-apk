@@ -1,0 +1,13 @@
+# Implementation status and release blockers
+
+This project is unfinished and must not be used with sensitive or production data.
+
+* **Client:** no Expo app, Android/iOS/web screens, local SQLite, secure token storage, offline queue, conflict UI or APK build exists.
+* **Security:** role checks and organisation filters exist on some endpoints, but private/team visibility is not consistently enforced, related IDs are not uniformly checked for tenant ownership, login selection is ambiguous when email addresses occur in multiple organisations, and not all mutation paths enforce intended permissions. Access and refresh tokens are now distinct and tied to revocable sessions, but authentication and authorization need a complete independent review and real concurrency tests. Do not expose this API publicly.
+* **Sync:** disabled by default. The experimental endpoints are not a durable cross-device protocol. Timestamp-based pull can miss changes and partial pushes do not support offline creation, retries/idempotency, request workflow transitions, full access control or audit/notification parity. Atomic version comparison is implemented for the limited task push operation, but normal task edits also use a database-level compare-and-swap but still require real PostgreSQL concurrency tests. There is no offline client.
+* **Backup:** disabled by default. The experimental encrypted export omits important relationships and restore is incomplete; the existing test does not demonstrate disaster recovery. It is not a backup solution. Use independently tested PostgreSQL backups until a complete recovery workflow is implemented.
+* **K3 and notifications:** K3 sidecar is not built; push registration is not push delivery. Email depends on SMTP configuration and has not been tested against a provider.
+* **Jobs and deployment:** worker behavior, migrations, Compose startup, multi-instance safety and backups require real PostgreSQL and Docker integration testing. The test suite uses pg-mem, which differs from PostgreSQL. No production deployment or Android build has been verified.
+* **Other scope:** real-time transport, comprehensive workflow rules, attachment handling, granular configurable permissions, complete analytics/reporting, dashboard customization, accessibility and localisation, calendar provider integration and UI tests remain incomplete.
+
+Before release, implement these features, enforce and test all authorization boundaries, run PostgreSQL transaction/concurrency and backup-recovery tests, exercise network interruptions and mobile device builds, perform a security review, and document an operational deployment and recovery plan.
